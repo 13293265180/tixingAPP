@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 常驻前台守护服务：保证息屏/后台时监听、震动与响铃链路不被系统冻结 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- 强制响铃时临时拉高闹钟音量并在结束后恢复 -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <application
+        android:name=".WorkbenchApp"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".reminder.QQListenerService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- 常驻前台守护服务：Android 14+ 要求声明 foregroundServiceType 与 specialUse 子类型 -->
+        <service
+            android:name=".reminder.AlertService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="白名单消息到达时在息屏与后台持续震动并响铃提醒" />
+        </service>
+
+        <!-- 仅暴露「停止提醒」「自检提醒」「微信来源自检」「停止守护动作」动作，不接收外部业务数据；
+             导出是为了息屏状态下也能通过系统广播触发自检 -->
+        <receiver
+            android:name=".reminder.ReminderStopReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.personal.workbench.STOP_ALERT" />
+                <action android:name="com.personal.workbench.TEST_ALERT" />
+                <action android:name="com.personal.workbench.TEST_WECHAT_ALERT" />
+                <action android:name="com.personal.workbench.STOP_SERVICE_ALERT" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

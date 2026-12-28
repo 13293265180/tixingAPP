@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 液态玻璃水滴：与启动图标同源，通知栏单色剪影 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2.6C12,2.6 4.9,10.6 4.9,15.1A7.1,7.1 0 0,0 19.1,15.1C19.1,10.6 12,2.6 12,2.6Z" />
+</vector>

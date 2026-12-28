@@ -1,0 +1,23 @@
+# Gradle / Kotlin / IDE 本地缓存
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+
+# WorkBuddy 会话数据与临时查询文件
+.workbuddy/
+.repo-info.json
+
+# 原始截屏缓存（非验收截图）
+*.bin
+
+# 构建中间产物；仅保留可安装的 release APK
+app/build/*
+!app/build/outputs/
+app/build/outputs/*
+!app/build/outputs/apk/
+app/build/outputs/apk/*
+!app/build/outputs/apk/release/
+app/build/outputs/apk/release/*
+!app/build/outputs/apk/release/app-release.apk
