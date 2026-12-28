@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,22 +43,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.personal.workbench.R
 
 // ────────────────────────────── 光学背景（_OpticalBackdropPainter 移植） ──────────────────────────────
 
 /**
- * 全屏光学底：对角五色渐变 + 45° 斜向彩纹 + 横向细网格 + 柔光团，
- * 再压一层深色保证前景可读（对应 ghn-ui 卡片 black 46% 玻璃叠加在光学背景上的观感）。
- * 纯 Canvas 绘制，不依赖 RenderEffect / 着色器，API 26+ 与静态测试环境都稳定。
+ * 全屏光学底：用户指定的黄昏公路长图等比裁切铺满，
+ * 上叠 ghn-ui 的低透明度对角光学渐变 + 45° 斜纹 + 横向细网格 + 柔光团，
+ * 再加一层可读性遮罩（图片中部是亮云与橙色霞光，白字必须压暗底图才看得清）。
+ * 纯 Canvas 叠加，不依赖 RenderEffect / 着色器，API 26+ 与静态测试环境都稳定。
  */
 @Composable
 fun LiquidBackdrop(content: @Composable BoxScope.() -> Unit) {
     Box(Modifier.fillMaxSize().background(Glass.backgroundTop)) {
+        Image(
+            painter = painterResource(R.drawable.bg_road_dusk),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center
+        )
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
+            // 图片色阶的低透明度对角叠层，把照片与 ghn-ui 光学渐变统一起来
             drawRect(
                 brush = Brush.linearGradient(
                     *Glass.backdropStops,
@@ -65,14 +78,23 @@ fun LiquidBackdrop(content: @Composable BoxScope.() -> Unit) {
                     end = Offset(w, h)
                 )
             )
-            drawRect(Color(0xB00A0C18))
+            // 可读性遮罩：只在顶部状态栏/日期与底部 Dock 加深，中部亮云与霞光尽量透出
+            drawRect(
+                Brush.verticalGradient(
+                    0.00f to Color(0x8C0A1020),
+                    0.20f to Color(0x330A1020),
+                    0.52f to Color(0x400A1020),
+                    0.78f to Color(0x660A1020),
+                    1.00f to Color(0xA60A1020)
+                )
+            )
 
             val stripeWidth = 6.dp.toPx()
             val stripeStep = 28.dp.toPx()
             var x = -h
             while (x < w + h) {
                 drawLine(
-                    color = Color.White.copy(alpha = 0.075f),
+                    color = Color.White.copy(alpha = 0.022f),
                     start = Offset(x, 0f),
                     end = Offset(x + h * 0.55f, h),
                     strokeWidth = stripeWidth
@@ -83,7 +105,7 @@ fun LiquidBackdrop(content: @Composable BoxScope.() -> Unit) {
             var y = 20.dp.toPx()
             while (y < h) {
                 drawLine(
-                    color = Color.White.copy(alpha = 0.045f),
+                    color = Color.White.copy(alpha = 0.018f),
                     start = Offset(0f, y),
                     end = Offset(w, y),
                     strokeWidth = 0.8.dp.toPx()
@@ -93,7 +115,7 @@ fun LiquidBackdrop(content: @Composable BoxScope.() -> Unit) {
 
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color(0x406A5BFF), Color(0x006A5BFF)),
+                    listOf(Color(0x2A4A8CFF), Color(0x004A8CFF)),
                     center = Offset(w * 0.18f, h * 0.16f),
                     radius = w * 0.72f
                 ),
@@ -102,11 +124,11 @@ fun LiquidBackdrop(content: @Composable BoxScope.() -> Unit) {
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color(0x36FF5D8F), Color(0x00FF5D8F)),
-                    center = Offset(w * 0.86f, h * 0.78f),
+                    listOf(Color(0x2AFF953C), Color(0x00FF953C)),
+                    center = Offset(w * 0.86f, h * 0.62f),
                     radius = w * 0.7f
                 ),
-                center = Offset(w * 0.86f, h * 0.78f),
+                center = Offset(w * 0.86f, h * 0.62f),
                 radius = w * 0.7f
             )
         }

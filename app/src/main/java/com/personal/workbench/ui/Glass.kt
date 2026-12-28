@@ -15,13 +15,16 @@ import androidx.compose.ui.unit.dp
  * 本文件只定义静态规格，不含任何业务逻辑。
  */
 object Glass {
-    /** 对角光学渐变：深靛蓝 → 蓝 → 紫 → 品红 → 琥珀 */
+    /**
+     * 对角光学渐变：改为取自用户指定背景图（黄昏公路）的色阶，
+     * 深青蓝夜空 → 云雾冷白 → 霞光橙 → 路面深灰，仅作为低透明度光学叠层使用。
+     */
     val backdropStops = arrayOf(
-        0.00f to Color(0xFF0F172A),
-        0.26f to Color(0xFF1E3A8A),
-        0.54f to Color(0xFF7C3AED),
-        0.80f to Color(0xFFDB2777),
-        1.00f to Color(0xFFF59E0B)
+        0.00f to Color(0x2A103A4E),
+        0.26f to Color(0x243E5A72),
+        0.54f to Color(0x2AD8D3C4),
+        0.80f to Color(0x30E8963E),
+        1.00f to Color(0x2A1C2C30)
     )
 
     /** 七波段光谱色散（红橙黄绿青蓝紫），对应 kyant_capsule_lens.frag 的 7 次采样 */
@@ -39,9 +42,9 @@ object Glass {
     val accentPink = Color(0xFFFF5D8F)
     val accentViolet = Color(0xFF7C6BFF)
 
-    val backgroundTop = Color(0xFF0B0D18)
-    val backgroundMid = Color(0xFF141733)
-    val backgroundBottom = Color(0xFF2A1030)
+    val backgroundTop = Color(0xFF122C3C)
+    val backgroundMid = Color(0xFF1A3346)
+    val backgroundBottom = Color(0xFF1C2C30)
 
     /** 卡片玻璃：上亮下暗的半透明白，叠在深色底上形成折射面 */
     val cardBrush = Brush.verticalGradient(listOf(Color(0x30FFFFFF), Color(0x0AFFFFFF)))
@@ -50,7 +53,8 @@ object Glass {
 
     val dialogColor = Color(0xF2121524)
     val snackbarColor = Color(0xE6161A2E)
-    val panelColor = Color(0x780A0C18)
+    /** 图片中部有亮云与霞光，卡片底色需足够深以保证白字对比度，同时仍能透出画面 */
+    val panelColor = Color(0x8C0B1420)
     val primary = Color(0xFF8FB6FF)
     val onPrimary = Color(0xFF0B1020)
 

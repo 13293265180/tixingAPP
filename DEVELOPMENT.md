@@ -1,7 +1,7 @@
 # 开发记录 · PersonalWorkbench（个人工作台）
 
 > 面向接手开发者的项目手册。读完之后应当能：说清这个项目是什么、在本机把它跑起来、找到任何一处功能的代码、避开已经踩过的坑。
-> 最后更新：2026-12-28 20:18 · 当前交付：`app/build/outputs/apk/release/app-release.apk`（9,680,570 bytes）
+> 最后更新：2026-12-28 23:30 · 当前交付：`app/build/outputs/apk/release/app-release.apk`（10,573,018 bytes）
 
 ---
 
@@ -41,6 +41,8 @@
 | 17:55 | 收尾复核（仅文案） | 提醒页「停止震动」提示统一为「停止提醒」，重跑全量测试与打包、真机复核 | `ACCEPTANCE.md` 8.6 |
 | 19:10 | 反复触发修复 + 微信来源 | `AlertDispatcher` 兜底派发、命中复位与自愈；QQ/微信共用白名单；测试 123→138 例 | `PRD.md` 13 节、`ACCEPTANCE.md` 九节 |
 | 20:05 | 真实消息后台态修复 + 持续震动 | NLS 回调改同步派发 + 内存快照；循环波形改系统侧有限长波形；`isPlaying` 状态修复波形自然结束后不再起振；测试 138→149 例 | `PRD.md` 14 节、`ACCEPTANCE.md` 十节 |
+| 20:45 | 提交 GitHub | 初始化 `main`、`.gitignore`、230 文件推送到 `13293265180/tixingAPP` | `DEVELOPMENT.md` 2.2 |
+| 23:25 | 换成用户指定背景图（不改功能） | `drawable-nodpi/bg_road_dusk.jpg` 铺底 + 可读性遮罩与玻璃叠层；APK 10,573,018 bytes；真机五页与自检复核 | `PRD.md` 15 节、`ACCEPTANCE.md` 十一节 |
 
 版本说明：PRD 里的「第二版」是需求定稿范围（即最初的第一版草案经确认后的定稿）；`PRD.md` 第 11 节是交付后追加的增量，正文 1–10 节的定稿范围与约束从未改动。应用版本始终是 `versionCode 1 / versionName 1.0.0`。
 
@@ -144,6 +146,8 @@ app/src/main/java/com/personal/workbench/
     └── ReminderStopReceiver.kt    ACTION_STOP / ACTION_TEST / ACTION_TEST_WECHAT 广播入口
 ```
 
+`app/src/main/res/drawable-nodpi/bg_road_dusk.jpg` 是用户指定的黄昏公路背景图（1264×2228，892 KB）；必须放 `-nodpi`，否则系统会按 mdpi 基准在 560dpi 屏上放大 3.5 倍导致模糊与内存暴涨。`LiquidBackdrop` 用 `ContentScale.Crop` 等比裁切铺满，再叠低透明度光学渐变、可读性竖向遮罩、45° 斜纹与网格；卡片玻璃 `Glass.panelColor` 加深到 `0x8C0B1420` 保证亮云/霞光区白字仍可读。
+
 `WorkbenchApp.alertConfig` 是提醒链路的内存快照（`AppSettings` + 白名单 + `ready`）：由提醒页已有 Flow（`settings` / `observeWhitelist`）与 `onListenerConnected` / `MainActivity.onResume` 的一次性刷新填充；进程冷启动后首次命中若未就绪，`AlertDispatcher.snapshot()` 会做一次阻塞式预热。**不要在这里再加常驻 Room Flow**（见第 7 节 Robolectric SQLite 冲突踩坑）。
 
 测试在 `app/src/test/java/com/personal/workbench/`（20 个测试类），分层覆盖：
@@ -229,8 +233,8 @@ QQ / 微信新通知 → QQListenerService.onNotificationPosted（系统 binder 
 | 提醒 | 总开关、权限引导、QQ / 微信通用白名单、节奏预设/自定义/试听、响铃三态 + 试听响铃、命中记录、QQ / 微信自检提醒、电池优化入口 |
 | 设置 | 导出备份、从备份恢复、清空数据（二次确认）、3 个偏好开关、关于 |
 
-### 验收（`PRD.md` 10 节 21 条 + 11 节 22–27 条 + 12 节 28–37 条 + 13 节 38–44 条 + 14 节 45–50 条）
-- **18/21 基础项 + 6/6 增量项 + 第三轮 28–37 中 8 项通过、2 项 🔶 + 第四轮 38–44 全部通过 + 第五轮 45–50 全部通过（自动化 + 20:09 息屏真机首轮复核）**，逐项证据在 `ACCEPTANCE.md` 一、五、八、九、十节；最新全量 **149 例 / 20 类** 0 失败 0 错误 0 跳过。
+### 验收（`PRD.md` 10 节 21 条 + 11 节 22–27 条 + 12 节 28–37 条 + 13 节 38–44 条 + 14 节 45–50 条 + 15 节 51–55 条）
+- **18/21 基础项 + 6/6 增量项 + 第三轮 28–37 中 8 项通过、2 项 🔶 + 第四轮 38–44 全部通过 + 第五轮 45–50 全部通过 + 第六轮 51–55 全部通过（自动化 + 23:25 真机五页与自检复核）**，逐项证据在 `ACCEPTANCE.md` 一、五、八、九、十、十一节；最新全量 **149 例 / 20 类** 0 失败 0 错误 0 跳过。
 - 仍需真人配合或存在设备限制，**不宣称通过**：
   1. `#11/#12/#13/#15`：需要真实 QQ / 微信消息（白名单命中/非白名单静默/总开关/退到后台）。自检广播与真实命中共享派发链路，但不能替代真实通知到达。
   2. `#2` 飞行模式复核：开飞行模式会中断无线 adb，本次只做了静态核验（无 INTERNET 权限）。
@@ -286,6 +290,9 @@ QQ / 微信新通知 → QQListenerService.onNotificationPosted（系统 binder 
 | 无限循环波形 `repeat=0` 依赖 App 定时器取消 | 改为 `VibrationPatterns.loopingWaveform` 展开有限长波形交给系统 VibratorService，自带时长上限；真机 `playedEffect` 为 1200 段 Composed 波形 |
 | 波形播完后下一次命中静默 | `ReminderAlerter.active` 在波形自然结束时不会复位；给 `AlertVibrator` 加 `isPlaying`，`hitNow` 以播放器真实状态判断是否重新起振 |
 | 无线调试在息屏后掉线 | 20:09 息屏首轮自检完成后 `10.245.59.106:43971` 变 offline、mDNS 无服务（10060）；息屏 Wi-Fi 休眠或系统关掉无线调试都会导致，需在手机上重新开启无线调试或插数据线 |
+| 背景图放错密度目录会糊 | 必须放 `res/drawable-nodpi/`，放默认 `drawable/` 会被当 mdpi 在 560dpi 屏放大 3.5 倍；`ContentScale.Crop` + `Alignment.Center` 才能等比裁切铺满 |
+| 图片中部亮云让白字看不清 | 竖向可读性遮罩只在顶/底加深，中部保持约 25%；卡片 `panelColor` 加深到 `0x8C0B1420`；斜纹/网格 alpha 降到 0.022/0.018 免得像划痕 |
+| `screencap` 偶尔抓到 2800×1264 横屏图 | 荣耀 `PreloadDisplay` 虚拟显示处于 ON 时会干扰默认截屏；`screencap -d 0` 本机不支持，重截一次即可，用 PIL 检查尺寸再交付 |
 
 ---
 
@@ -330,11 +337,11 @@ export MSYS_NO_PATHCONV=1             # Git Bash 下 /sdcard/... 会被转成 Wi
 
 | 路径 | 内容 |
 | --- | --- |
-| `PRD.md` | 需求定稿（10 节 + 21 条验收）、第 11 节增强增量、第 12 节后台全状态提醒与响铃（28–37）、第 13 节反复触发修复与微信来源（38–44）、第 14 节 NLS 同步派发与持续震动（45–50） |
-| `ACCEPTANCE.md` | 21 条逐项核对、安装使用说明、真机无线调试记录、增量/交互增强/视觉复刻/后台修复与响铃/微信来源/第五轮同步派发验收；**查「某条为什么没过」看这里**，第四轮手动复核命令见 9.4、第五轮见 10.4 |
+| `PRD.md` | 需求定稿（10 节 + 21 条验收）、第 11 节增强增量、第 12 节后台全状态提醒与响铃（28–37）、第 13 节反复触发修复与微信来源（38–44）、第 14 节 NLS 同步派发与持续震动（45–50）、第 15 节背景图替换（51–55） |
+| `ACCEPTANCE.md` | 21 条逐项核对、安装使用说明、真机无线调试记录、增量/交互增强/视觉复刻/后台修复与响铃/微信来源/第五轮同步派发/第六轮背景图验收；**查「某条为什么没过」看这里**，第四轮手动复核命令见 9.4、第五轮见 10.4、第六轮截图见 11.4 |
 | `DEVELOPMENT.md` | 本文，项目交接手册 |
 | `.workbuddy/memory/2026-12-28.md` | 按时间追加的当日开发日志（append-only） |
-| `screenshots/` | 真机截图，命名前缀对应各轮验收（含 `motion_*` 交互增强、`liquid_*` ghn-ui 视觉复刻复核图、`ring_settings.png`、`final_ring_page.png`、`verify4_*` 第四轮真机复核） |
+| `screenshots/` | 真机截图，命名前缀对应各轮验收（含 `motion_*` 交互增强、`liquid_*` ghn-ui 视觉复刻复核图、`ring_settings.png`、`final_ring_page.png`、`verify4_*` 第四轮真机复核、`bg_home4.png` / `bg_reminder.png` 背景图复核） |
 | `backups/workbench-backup.json` | 真机导出的备份留档（993 bytes，含 3 计划/2 备忘/1 白名单） |
 | `tools/shrink_screencap.py` | 截图缩小工具 |
 | `app/build/outputs/apk/release/app-release.apk` | 当前可安装交付物 |

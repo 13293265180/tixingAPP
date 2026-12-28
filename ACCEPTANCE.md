@@ -421,3 +421,52 @@ done
 ```
 
 最省事的是在手机上「提醒」页连点几次「测试提醒（息屏亮屏 + 持续震动）」，每次都应亮屏 + 持续震动 + 出现通知，再用「停止提醒」收尾；然后用另一台设备给白名单联系人发真实 QQ / 微信消息做端到端确认。
+
+---
+
+## 十一、替换为指定背景图（2026-12-28 23:30）
+
+需求：「把 app 背景改为这个图片，完善 app」，图片为 `45.jpg`（黄昏公路长图，1264×2228，892 KB）。范围见 `PRD.md` 第 15 节（51–55），**只改表现层背景**，不动提醒链路、数据模型、备份 schema、权限与定稿功能。
+
+### 11.1 改动清单
+
+| 项 | 实现 | 文件 |
+| --- | --- | --- |
+| 背景资源 | `res/drawable-nodpi/bg_road_dusk.jpg`（nodpi 避免密度缩放） | 新增 |
+| 全屏底图 | `Image` + `ContentScale.Crop` + `Alignment.Center` 等比裁切铺满；`GlassBackground` 入口名不变 | `ui/Liquid.kt` |
+| 光学叠层 | 图片色阶五色对角渐变、45° 斜纹、横向细网格、蓝/橙柔光团，纹理 alpha 降到 0.022 / 0.018 | `ui/Glass.kt`、`ui/Liquid.kt` |
+| 可读性 | 竖向遮罩只在顶/底加深，中部约 25%；`panelColor` 加深到 `0x8C0B1420`；兜底底色改图片取色 | 同上 |
+| 主题 | 仍为深色 M3、白字，无新增权限/页面 | `ui/Theme.kt` 未改 |
+
+调参过程：首版遮罩过重（中部 45%）导致云、霞光、公路几乎看不出、斜纹像划痕；按 23:25 真机截图调轻后定稿（顶部 55%、中部 20–25%、底部 40–65%）。
+
+### 11.2 验证结果
+
+- **自动化**：`:app:testDebugUnitTest` BUILD SUCCESSFUL，**149 例 / 20 类，0 失败 0 错误 0 跳过**；`painterResource` 加载 JPEG 在 Robolectric 下正常，UI 冒烟测试未受影响。
+- **APK**：`app/build/outputs/apk/release/app-release.apk` **10,573,018 bytes**（23:25，较上版 +892,448 bytes 即图片体积），`apksigner verify` V2 有效；`aapt2 dump badging` 应用名仍为「提醒」。
+- **权限**：`aapt2 dump permissions` 仍是 `VIBRATE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE`、`MODIFY_AUDIO_SETTINGS` + 系统注入的 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`；**无 INTERNET**。
+
+### 11.3 51–55 逐项结论
+
+| # | 状态 | 依据 |
+| --- | --- | --- |
+| 51 五 Tab 共用背景、等比裁切铺满 | ✅ | `AppRoot` → `GlassBackground` → `LiquidBackdrop`；真机首页与提醒页截图 |
+| 52 亮云/霞光区白字可读 | ✅ | 23:25 真机截图：卡片内文字、日期、底栏标签均清晰；遮罩与 `panelColor` 静态核对 |
+| 53 提醒链路与数据不受影响 | ✅ | 149 例测试全绿；真机自检 `TEST_ALERT` 得 `status=running`、1200 段持续波形、通知 1、唤醒锁 ACQ，`STOP_ALERT` 后通知 0 |
+| 54 权限/签名/应用名 | ✅ | `apksigner verify` + `aapt2 dump permissions` / `dump badging` |
+| 55 既有数据不重置、冷启动正常 | ✅ | `install -r` 后白名单 3 条（QQTestFriend / 彭嘉瑞 / 吴佳妮）、备忘 `be ta note`、今日命中 50 次均完好；冷启动 WARM 262ms |
+
+### 11.4 真机复核（2026-12-28 23:25，设备在线）
+
+无线调试端口为 `10.245.59.106:46035`，adb ID `adb-AVAY025821001984-TR073n._adb-tls-connect._tcp`。`install -r` Success，冷启动 WARM 262ms，`uiautomator dump` 得 dock 实际 bounds `[110,2639][197,2695]` 等五个 Tab。
+
+| 检查点 | 结果 |
+| --- | --- |
+| 首页（`screenshots/bg_home4.png`） | 深蓝夜空、月亮、云层、橙色霞光与公路/卡车清晰可辨；「2026-12-28 周一」、三张卡片内白字、底栏五个标签均清晰 ✅ |
+| 提醒页（`screenshots/bg_reminder.png`） | 「消息提醒（QQ / 微信）」、状态卡、白名单 3 条、水珠开关、「+ 添加」渐变胶囊、震动节奏卡在图片背景上均可读 ✅ |
+| 自检链路 | `TEST_ALERT` → `CurrentVibration status=running`（createTime 23:27:21.828）、`playedEffect` 1200 段、通知「QQ 提醒 · 自检」、`PersonalWorkbench:AlertHold` ACQ；`STOP_ALERT` 后通知 0 ✅ |
+| 数据完整性 | 白名单 3 条、最近 `20:20 · [微信] 彭嘉瑞`、备忘与备份提醒条不变 ✅ |
+
+截屏小插曲：荣耀 `PreloadDisplay` 虚拟显示干扰时曾抓到 2800×1264 横屏图，重截后为正常 1264×2800；无效截图已清理。
+
+先前各轮仍未闭环的限制不变：真实 QQ / 微信消息端到端验证、飞行模式 #2、荣耀电池优化白名单、勿扰屏蔽闹钟、普通响铃非静音态。
