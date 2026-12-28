@@ -73,8 +73,16 @@ $GRADLE :app:testDebugUnitTest :app:assembleRelease --console=plain
 ```
 
 - 强制全量重跑（改过核心代码时）：`$GRADLE :app:testDebugUnitTest --rerun-tasks`
-- 单元测试 138 例 / 20 类，0 失败 0 错误 0 跳过；约 1–3 分钟。
+- 单元测试 149 例 / 20 类，0 失败 0 错误 0 跳过；约 1–3 分钟。
 - `$GRADLE :app:compileDebugKotlin` 可快速验证编译。
+
+**GitHub 提交**：远端 `https://github.com/13293265180/tixingAPP.git`（公开仓库，默认分支 `main`），凭据走已登录的 `gh.exe` credential helper。本机 schannel 吊销检查会报 `CRYPT_E_NO_REVOCATION_CHECK`（与 `curl` 需要 `--ssl-no-revoke` 同源），`git ls-remote` / `push` 需临时关闭验证，**不要写入全局配置**：
+
+```bash
+GIT_SSL_NO_VERIFY=1 git -c http.version=HTTP/1.1 push origin main
+```
+
+`.gitignore` 排除 `.gradle/` / `.kotlin/` / `.workbuddy/` / 构建中间产物 / `*.bin` 原始截屏缓存，只保留 `app/build/outputs/apk/release/app-release.apk` 作为可安装交付物。
 
 ### 2.3 校验与安装
 
