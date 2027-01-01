@@ -89,7 +89,7 @@ fun ReminderScreen(
     }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("消息提醒（QQ / 微信）", style = MaterialTheme.typography.headlineLarge)
+        Text("消息提醒（QQ / 微信）", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(12.dp))
 
         SectionCard(title = "状态") {

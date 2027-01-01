@@ -44,6 +44,7 @@
 | 20:45 | 提交 GitHub | 初始化 `main`、`.gitignore`、230 文件推送到 `13293265180/tixingAPP` | `DEVELOPMENT.md` 2.2 |
 | 23:25 | 换成用户指定背景图（不改功能） | `drawable-nodpi/bg_road_dusk.jpg` 铺底 + 可读性遮罩与玻璃叠层；APK 10,573,018 bytes；真机五页与自检复核 | `PRD.md` 15 节、`ACCEPTANCE.md` 十一节 |
 | 2027-01-01 19:21 | 按 Pixso 液态玻璃 + iOS 26 复刻视觉层（不改功能） | 材质分层、iOS 语义色/字阶/大标题、浮动 TabBar、iOS 开关/按钮/胶囊/进度条；APK 10,589,402 bytes；真机离线，用离屏渲染核对 | `PRD.md` 16 节、`ACCEPTANCE.md` 十二节 |
+| 2027-01-01 19:51 | 第七轮真机复核闭环 | 重新配对（pairing 码）+ mDNS 轮询连上 `10.245.179.56:44375`；五页截图与自检链路通过；提醒页标题 32→28sp 去孤字 | `ACCEPTANCE.md` 12.4 |
 
 版本说明：PRD 里的「第二版」是需求定稿范围（即最初的第一版草案经确认后的定稿）；`PRD.md` 第 11 节是交付后追加的增量，正文 1–10 节的定稿范围与约束从未改动。应用版本始终是 `versionCode 1 / versionName 1.0.0`。
 
@@ -235,7 +236,7 @@ QQ / 微信新通知 → QQListenerService.onNotificationPosted（系统 binder 
 | 设置 | 导出备份、从备份恢复、清空数据（二次确认）、3 个偏好开关、关于 |
 
 ### 验收（`PRD.md` 10 节 21 条 + 11 节 22–27 条 + 12 节 28–37 条 + 13 节 38–44 条 + 14 节 45–50 条 + 15 节 51–55 条 + 16 节 56–62 条）
-- **18/21 基础项 + 6/6 增量项 + 第三轮 28–37 中 8 项通过、2 项 🔶 + 第四轮 38–44 全部通过 + 第五轮 45–50 全部通过 + 第六轮 51–55 全部通过 + 第七轮 56–61 通过、62 ⚠（真机离线，仅离屏渲染核对）**，逐项证据在 `ACCEPTANCE.md` 一、五、八、九、十、十一、十二节；最新全量 **149 例 / 20 类** 0 失败 0 错误 0 跳过。
+- **18/21 基础项 + 6/6 增量项 + 第三轮 28–37 中 8 项通过、2 项 🔶 + 第四轮 38–44 全部通过 + 第五轮 45–50 全部通过 + 第六轮 51–55 全部通过 + 第七轮 56–62 全部通过（离屏渲染 + 19:51 真机复核）**，逐项证据在 `ACCEPTANCE.md` 一、五、八、九、十、十一、十二节；最新全量 **149 例 / 20 类** 0 失败 0 错误 0 跳过。
 - 仍需真人配合或存在设备限制，**不宣称通过**：
   1. `#11/#12/#13/#15`：需要真实 QQ / 微信消息（白名单命中/非白名单静默/总开关/退到后台）。自检广播与真实命中共享派发链路，但不能替代真实通知到达。
   2. `#2` 飞行模式复核：开飞行模式会中断无线 adb，本次只做了静态核验（无 INTERNET 权限）。
@@ -335,6 +336,7 @@ export MSYS_NO_PATHCONV=1             # Git Bash 下 /sdcard/... 会被转成 Wi
   ```
 - 坐标定位：`$ADB $DEV shell uiautomator dump /sdcard/Download/ui.xml`，再 `exec-out cat` 取节点 `bounds`。
 - 真机离线时看界面：写一个 `@RunWith(RobolectricTestRunner::class) @GraphicsMode(NATIVE) @Config(sdk=[34], qualifiers="w411dp-h891dp-xhdpi")` 的临时测试，`waitForIdle()` 后 `activity.window.decorView.draw(Canvas(bitmap))` 落盘 PNG（`captureToImage()` 在 Robolectric 下会超时）。本轮截图即用此法生成于 `screenshots/ios_*.png`。
+- **无线调试端口漂移**：荣耀的连接端口在每次退出/进入「无线调试」页面后都会变化，且连接服务不一定广播。可靠流程：手机开「使用配对码配对设备」→ `adb pair <IP:配对端口> <6位码>`（配对一次即可）→ 之后用循环轮询 `adb mdns services` 抓 `_adb-tls-connect._tcp` 出现即 `connect`；或让用户停在无线调试主页报最新 IP:端口立刻连。连不上时先确认手机未熄屏、仍在该页面。
 
 ---
 
@@ -346,7 +348,7 @@ export MSYS_NO_PATHCONV=1             # Git Bash 下 /sdcard/... 会被转成 Wi
 | `ACCEPTANCE.md` | 21 条逐项核对、安装使用说明、真机无线调试记录、增量/交互增强/视觉复刻/后台修复与响铃/微信来源/第五轮同步派发/第六轮背景图/第七轮 iOS 复刻验收；**查「某条为什么没过」看这里**，第四轮手动复核命令见 9.4、第五轮见 10.4、第六轮截图见 11.4、第七轮见十二节 |
 | `DEVELOPMENT.md` | 本文，项目交接手册 |
 | `.workbuddy/memory/2026-12-28.md` | 按时间追加的当日开发日志（append-only） |
-| `screenshots/` | 真机截图与离屏渲染图，命名前缀对应各轮验收（含 `motion_*` 交互增强、`liquid_*` ghn-ui 视觉复刻复核图、`ring_settings.png`、`final_ring_page.png`、`verify4_*` 第四轮真机复核、`bg_home4.png` / `bg_reminder.png` 背景图复核、`ios_home.png` / `ios_reminder.png` / `ios_settings.png` 第七轮离屏渲染） |
+| `screenshots/` | 真机截图与离屏渲染图，命名前缀对应各轮验收（含 `motion_*` 交互增强、`liquid_*` ghn-ui 视觉复刻复核图、`ring_settings.png`、`final_ring_page.png`、`verify4_*` 第四轮真机复核、`bg_home4.png` / `bg_reminder.png` 背景图复核、`ios_home.png` / `ios_reminder.png` / `ios_settings.png` 第七轮离屏渲染、`ios_device_*` 第七轮真机复核） |
 | `backups/workbench-backup.json` | 真机导出的备份留档（993 bytes，含 3 计划/2 备忘/1 白名单） |
 | `tools/shrink_screencap.py` | 截图缩小工具 |
 | `app/build/outputs/apk/release/app-release.apk` | 当前可安装交付物 |

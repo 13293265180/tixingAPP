@@ -513,11 +513,11 @@ done
 | --- | --- | --- |
 | 56 三层材质不玻璃叠玻璃 | ✅（离屏） | `Glass.kt` / `Liquid.kt` 静态核对；`ios_*.png` 卡片内为纯色厚材质 + 控件玻璃 |
 | 57 Dock 悬浮玻璃胶囊 + 白色指示器，切换正常 | ✅ | `AppRootSmokeTest` / `FullFlowSmokeTest` 导航通过；`ios_home.png` / `ios_settings.png` 选中位置正确 |
-| 58 开关 / 胶囊 / 进度条 / 主按钮为 iOS 26 形态 | ✅（离屏） | `ios_reminder.png`、`ios_settings.png` |
-| 59 大标题、iOS 字阶、语义色统一 | ✅ | `Theme.kt` + 三张截图 |
+| 58 开关 / 胶囊 / 进度条 / 主按钮为 iOS 26 形态 | ✅（离屏 + 真机） | `ios_*.png` 与真机截图 `ios_device_*.png` |
+| 59 大标题、iOS 字阶、语义色统一 | ✅ | `Theme.kt` + 截图（提醒页标题 28sp 单行微调见 12.4） |
 | 60 交互不因视觉改造失效 | ✅ | 149 例全绿；曾因 `SquircleShape` 失效已定位并回退 |
 | 61 权限 / 签名 / 应用名 | ✅ | `apksigner` / `aapt2` |
-| 62 真机视觉复核 | ⚠ 未执行 | `adb devices`、`adb mdns services` 均为空，设备离线；需真机安装后核对（尤其 Dock 高光、开关绿色、按钮渐变在真实屏幕的表现） |
+| 62 真机视觉复核 | ✅（19:51 完成） | 见 12.4：五页真机截图与自检链路硬证据；提醒页大标题初装为 32sp 折行出现孤字「信）」，微调为 28sp 后单行 |
 
 复现真机复核（设备在线后）：
 
@@ -530,3 +530,18 @@ $ADB -s <ID> exec-out screencap -p > screenshots/ios_home_device.png
 ```
 
 先前各轮未闭环的限制不变：真实 QQ / 微信消息端到端验证、飞行模式 #2、荣耀电池优化白名单、勿扰屏蔽闹钟、普通响铃非静音态。
+
+
+### 12.4 真机复核（2027-01-01 19:46–19:52，#62 闭环）
+
+设备通过「无线调试 → 使用配对码配对设备」重新配对（`Successfully paired`），连接端口为 `10.245.179.56:44375`（端口随开关页面变化，用 `adb mdns services` 轮询 `_adb-tls-connect._tcp` 自动发现）。`install -r` Success，WARM 启动 263ms。
+
+| 检查点 | 结果 |
+| --- | --- |
+| 首页（`screenshots/ios_device_home.png`） | 大标题「2027-01-01 周五」、深色厚材质卡片、iOS 蓝文字链、胶囊 Dock 选中「首页」白色玻璃胶囊 ✅ |
+| 提醒页（`screenshots/ios_device_reminder.png`） | 大标题 28sp 单行（微调后无孤字）、iOS 绿色开关、蓝渐变「+ 添加」、白名单「启用/停用」蓝链接 +「删除」iOS 红、白玻璃选中胶囊「提/提醒」 ✅ |
+| 设置页（`screenshots/ios_device_settings.png`） | 大标题「数据与设置」、iOS 蓝「导出备份」胶囊、三枚绿色开关、红字「清空全部数据」、Dock 选中「设/设置」 ✅ |
+| 自检链路 | `TEST_ALERT` → `CurrentVibration status=running`（createTime 19:51:16.048）、`playedEffect` 1200 段持续波形、通知「QQ 提醒 · 自检」、`PersonalWorkbench:AlertHold` ACQ；`STOP_ALERT` 后通知 0 ✅ |
+| 数据 | 白名单 2 条（彭嘉瑞 / 武佳妮）、最近命中 `12:17 · [微信] 彭嘉瑞`（今日真实微信命中记录保留）、备忘与备份状态未受影响 ✅ |
+
+提醒页标题微调：`ReminderScreen` 标题从 `headlineLarge`(32sp) 改为 `headlineMedium`(28sp)，避免 361dp 屏宽下折行出现孤字；其余页面维持 32sp 大标题。重跑 149 例全绿后重新打包安装。
