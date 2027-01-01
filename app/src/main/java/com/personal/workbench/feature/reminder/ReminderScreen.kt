@@ -89,7 +89,7 @@ fun ReminderScreen(
     }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("消息提醒（QQ / 微信）", style = MaterialTheme.typography.titleLarge)
+        Text("消息提醒（QQ / 微信）", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(12.dp))
 
         SectionCard(title = "状态") {
@@ -147,7 +147,7 @@ fun ReminderScreen(
                     TextButton(onClick = { viewModel.setEntryEnabled(entry, !entry.enabled) }) {
                         Text(if (entry.enabled) "停用" else "启用")
                     }
-                    TextButton(onClick = { viewModel.deleteEntry(entry) }) { Text("删除") }
+                    TextButton(onClick = { viewModel.deleteEntry(entry) }) { Text("删除", color = Glass.accentRed) }
                 }
             }
             Spacer(Modifier.height(8.dp))

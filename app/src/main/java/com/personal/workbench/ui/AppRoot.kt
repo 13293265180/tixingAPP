@@ -93,11 +93,11 @@ fun AppRoot(app: WorkbenchApp) {
                     snackbarData = data,
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
-                        .border(1.dp, Color(0x55FFFFFF), Glass.controlShape),
+                        .border(1.dp, Color(0x38FFFFFF), Glass.pillShape),
                     containerColor = Glass.snackbarColor,
                     contentColor = Color.White,
-                    actionColor = Color(0xFF9CC8FF),
-                    shape = Glass.controlShape
+                    actionColor = Glass.accentCyan,
+                    shape = Glass.pillShape
                 )
             }
         }

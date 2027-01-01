@@ -1,7 +1,7 @@
 # 开发记录 · PersonalWorkbench（个人工作台）
 
 > 面向接手开发者的项目手册。读完之后应当能：说清这个项目是什么、在本机把它跑起来、找到任何一处功能的代码、避开已经踩过的坑。
-> 最后更新：2026-12-28 23:30 · 当前交付：`app/build/outputs/apk/release/app-release.apk`（10,573,018 bytes）
+> 最后更新：2027-01-01 19:25 · 当前交付：`app/build/outputs/apk/release/app-release.apk`（10,589,402 bytes）
 
 ---
 
@@ -43,6 +43,7 @@
 | 20:05 | 真实消息后台态修复 + 持续震动 | NLS 回调改同步派发 + 内存快照；循环波形改系统侧有限长波形；`isPlaying` 状态修复波形自然结束后不再起振；测试 138→149 例 | `PRD.md` 14 节、`ACCEPTANCE.md` 十节 |
 | 20:45 | 提交 GitHub | 初始化 `main`、`.gitignore`、230 文件推送到 `13293265180/tixingAPP` | `DEVELOPMENT.md` 2.2 |
 | 23:25 | 换成用户指定背景图（不改功能） | `drawable-nodpi/bg_road_dusk.jpg` 铺底 + 可读性遮罩与玻璃叠层；APK 10,573,018 bytes；真机五页与自检复核 | `PRD.md` 15 节、`ACCEPTANCE.md` 十一节 |
+| 2027-01-01 19:21 | 按 Pixso 液态玻璃 + iOS 26 复刻视觉层（不改功能） | 材质分层、iOS 语义色/字阶/大标题、浮动 TabBar、iOS 开关/按钮/胶囊/进度条；APK 10,589,402 bytes；真机离线，用离屏渲染核对 | `PRD.md` 16 节、`ACCEPTANCE.md` 十二节 |
 
 版本说明：PRD 里的「第二版」是需求定稿范围（即最初的第一版草案经确认后的定稿）；`PRD.md` 第 11 节是交付后追加的增量，正文 1–10 节的定稿范围与约束从未改动。应用版本始终是 `versionCode 1 / versionName 1.0.0`。
 
@@ -116,10 +117,10 @@ app/src/main/java/com/personal/workbench/
 ├── WorkbenchApp.kt           Application：手动装配所有 Repository / Manager / 提醒组件
 ├── MainActivity.kt           ComponentActivity，setContent { WorkbenchTheme { AppRoot(app) } }
 │                             onResume 调 reminderAlerter.stopAll()（回到前台即停提醒）
-├── ui/                       纯表现层
-│   ├── AppRoot.kt            5 Tab + Scaffold + 悬浮玻璃导航栏（弹簧滑动指示器）
-│   ├── Glass.kt / Theme.kt   ghn-ui 光学配色常量、极光深色 M3 主题
-│   ├── Liquid.kt             Canvas 流体玻璃引擎：光学背景、七波段色散、融球 Dock、水珠开关/进度/胶囊
+├── ui/                       纯表现层（iOS 26 Liquid Glass 材质分层）
+│   ├── AppRoot.kt            5 Tab + Scaffold + 悬浮玻璃 TabBar + 胶囊提示条
+│   ├── Glass.kt / Theme.kt   视觉 token：iOS 系统语义色、材质分层、iOS 字阶、LIGHT_ANGLE -45°
+│   ├── Liquid.kt             Canvas 液态玻璃引擎：背景+遮罩、内容厚材质卡片、浮动 TabBar、iOS 开关/按钮/胶囊/进度条
 │   ├── Components.kt         SectionCard / EmptyState / SwipeDeleteContainer / FormSheet / TimePickerDialog
 │   ├── Motion.kt             动效规格与 pressScale / rememberPressInteraction
 │   └── Factories.kt          ViewModelFactory（无 DI 框架，手动传依赖与回调）
@@ -233,8 +234,8 @@ QQ / 微信新通知 → QQListenerService.onNotificationPosted（系统 binder 
 | 提醒 | 总开关、权限引导、QQ / 微信通用白名单、节奏预设/自定义/试听、响铃三态 + 试听响铃、命中记录、QQ / 微信自检提醒、电池优化入口 |
 | 设置 | 导出备份、从备份恢复、清空数据（二次确认）、3 个偏好开关、关于 |
 
-### 验收（`PRD.md` 10 节 21 条 + 11 节 22–27 条 + 12 节 28–37 条 + 13 节 38–44 条 + 14 节 45–50 条 + 15 节 51–55 条）
-- **18/21 基础项 + 6/6 增量项 + 第三轮 28–37 中 8 项通过、2 项 🔶 + 第四轮 38–44 全部通过 + 第五轮 45–50 全部通过 + 第六轮 51–55 全部通过（自动化 + 23:25 真机五页与自检复核）**，逐项证据在 `ACCEPTANCE.md` 一、五、八、九、十、十一节；最新全量 **149 例 / 20 类** 0 失败 0 错误 0 跳过。
+### 验收（`PRD.md` 10 节 21 条 + 11 节 22–27 条 + 12 节 28–37 条 + 13 节 38–44 条 + 14 节 45–50 条 + 15 节 51–55 条 + 16 节 56–62 条）
+- **18/21 基础项 + 6/6 增量项 + 第三轮 28–37 中 8 项通过、2 项 🔶 + 第四轮 38–44 全部通过 + 第五轮 45–50 全部通过 + 第六轮 51–55 全部通过 + 第七轮 56–61 通过、62 ⚠（真机离线，仅离屏渲染核对）**，逐项证据在 `ACCEPTANCE.md` 一、五、八、九、十、十一、十二节；最新全量 **149 例 / 20 类** 0 失败 0 错误 0 跳过。
 - 仍需真人配合或存在设备限制，**不宣称通过**：
   1. `#11/#12/#13/#15`：需要真实 QQ / 微信消息（白名单命中/非白名单静默/总开关/退到后台）。自检广播与真实命中共享派发链路，但不能替代真实通知到达。
   2. `#2` 飞行模式复核：开飞行模式会中断无线 adb，本次只做了静态核验（无 INTERNET 权限）。
@@ -293,6 +294,9 @@ QQ / 微信新通知 → QQListenerService.onNotificationPosted（系统 binder 
 | 背景图放错密度目录会糊 | 必须放 `res/drawable-nodpi/`，放默认 `drawable/` 会被当 mdpi 在 560dpi 屏放大 3.5 倍；`ContentScale.Crop` + `Alignment.Center` 才能等比裁切铺满 |
 | 图片中部亮云让白字看不清 | 竖向可读性遮罩只在顶/底加深，中部保持约 25%；卡片 `panelColor` 加深到 `0x8C0B1420`；斜纹/网格 alpha 降到 0.022/0.018 免得像划痕 |
 | `screencap` 偶尔抓到 2800×1264 横屏图 | 荣耀 `PreloadDisplay` 虚拟显示处于 ON 时会干扰默认截屏；`screencap -d 0` 本机不支持，重截一次即可，用 PIL 检查尺寸再交付 |
+| 自定义 `SquircleShape`（`Outline.Generic`）让卡片内控件点不动 | 用于 `Modifier.shadow(shape)` + `clip(shape)` 后，Robolectric 下卡片内 Checkbox 的命中测试失效（`FullFlowSmokeTest` 超时，日志确认回调从未触发）；回退 `RoundedCornerShape(26.dp)` 即恢复。**不要用自定义 Path 作为卡片裁剪形状** |
+| Robolectric 下 `captureToImage()` 超时 | Compose 的 `captureToImage` 依赖 PixelCopy，在 Robolectric 下等不到回调；改用 `@GraphicsMode(NATIVE)` + `activity.window.decorView.draw(Canvas)` 把整屏画进 Bitmap 落盘，可离线看真实排版与配色 |
+| 主题 primary 用亮青导致按钮与文字链两种蓝 | 主色统一为 iOS systemBlue `#0A84FF` + 白字后，M3 `Button` 与 `LiquidButton` 渐变、`TextButton` 链接色一致 |
 
 ---
 
@@ -330,6 +334,7 @@ export MSYS_NO_PATHCONV=1             # Git Bash 下 /sdcard/... 会被转成 Wi
   $ADB $DEV shell dumpsys package com.personal.workbench | grep -E "versionName|granted"
   ```
 - 坐标定位：`$ADB $DEV shell uiautomator dump /sdcard/Download/ui.xml`，再 `exec-out cat` 取节点 `bounds`。
+- 真机离线时看界面：写一个 `@RunWith(RobolectricTestRunner::class) @GraphicsMode(NATIVE) @Config(sdk=[34], qualifiers="w411dp-h891dp-xhdpi")` 的临时测试，`waitForIdle()` 后 `activity.window.decorView.draw(Canvas(bitmap))` 落盘 PNG（`captureToImage()` 在 Robolectric 下会超时）。本轮截图即用此法生成于 `screenshots/ios_*.png`。
 
 ---
 
@@ -337,11 +342,11 @@ export MSYS_NO_PATHCONV=1             # Git Bash 下 /sdcard/... 会被转成 Wi
 
 | 路径 | 内容 |
 | --- | --- |
-| `PRD.md` | 需求定稿（10 节 + 21 条验收）、第 11 节增强增量、第 12 节后台全状态提醒与响铃（28–37）、第 13 节反复触发修复与微信来源（38–44）、第 14 节 NLS 同步派发与持续震动（45–50）、第 15 节背景图替换（51–55） |
-| `ACCEPTANCE.md` | 21 条逐项核对、安装使用说明、真机无线调试记录、增量/交互增强/视觉复刻/后台修复与响铃/微信来源/第五轮同步派发/第六轮背景图验收；**查「某条为什么没过」看这里**，第四轮手动复核命令见 9.4、第五轮见 10.4、第六轮截图见 11.4 |
+| `PRD.md` | 需求定稿（10 节 + 21 条验收）、第 11 节增强增量、第 12 节后台全状态提醒与响铃（28–37）、第 13 节反复触发修复与微信来源（38–44）、第 14 节 NLS 同步派发与持续震动（45–50）、第 15 节背景图替换（51–55）、第 16 节 Pixso 液态玻璃 + iOS 26 复刻（56–62） |
+| `ACCEPTANCE.md` | 21 条逐项核对、安装使用说明、真机无线调试记录、增量/交互增强/视觉复刻/后台修复与响铃/微信来源/第五轮同步派发/第六轮背景图/第七轮 iOS 复刻验收；**查「某条为什么没过」看这里**，第四轮手动复核命令见 9.4、第五轮见 10.4、第六轮截图见 11.4、第七轮见十二节 |
 | `DEVELOPMENT.md` | 本文，项目交接手册 |
 | `.workbuddy/memory/2026-12-28.md` | 按时间追加的当日开发日志（append-only） |
-| `screenshots/` | 真机截图，命名前缀对应各轮验收（含 `motion_*` 交互增强、`liquid_*` ghn-ui 视觉复刻复核图、`ring_settings.png`、`final_ring_page.png`、`verify4_*` 第四轮真机复核、`bg_home4.png` / `bg_reminder.png` 背景图复核） |
+| `screenshots/` | 真机截图与离屏渲染图，命名前缀对应各轮验收（含 `motion_*` 交互增强、`liquid_*` ghn-ui 视觉复刻复核图、`ring_settings.png`、`final_ring_page.png`、`verify4_*` 第四轮真机复核、`bg_home4.png` / `bg_reminder.png` 背景图复核、`ios_home.png` / `ios_reminder.png` / `ios_settings.png` 第七轮离屏渲染） |
 | `backups/workbench-backup.json` | 真机导出的备份留档（993 bytes，含 3 计划/2 备忘/1 白名单） |
 | `tools/shrink_screencap.py` | 截图缩小工具 |
 | `app/build/outputs/apk/release/app-release.apk` | 当前可安装交付物 |

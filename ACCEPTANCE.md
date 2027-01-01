@@ -470,3 +470,63 @@ done
 截屏小插曲：荣耀 `PreloadDisplay` 虚拟显示干扰时曾抓到 2800×1264 横屏图，重截后为正常 1264×2800；无效截图已清理。
 
 先前各轮仍未闭环的限制不变：真实 QQ / 微信消息端到端验证、飞行模式 #2、荣耀电池优化白名单、勿扰屏蔽闹钟、普通响铃非静音态。
+
+---
+
+## 十二、按 Pixso 液态玻璃 + iOS 26 Liquid Glass 复刻视觉层（2027-01-01）
+
+需求：「复刻，按照Pixso里的液态玻璃教程、iOS UI等复刻到app上」。参考 Pixso 液态玻璃教程/帮助文档（光源角度与亮度、折射、深度、色散、模糊、亮度、饱和度、渐进模糊）与 Apple iOS 26 Liquid Glass 规范（材质分层、禁止玻璃叠玻璃、`.regular` 变体、胶囊与悬浮 TabBar）。**只改表现层**，范围见 `PRD.md` 第 16 节（56–62）。
+
+> Pixso MCP 当时返回 `please open a design file`（没有打开的设计稿），因此按 Pixso 公开教程参数体系 + iOS 26 规范复刻；若之后在 Pixso 打开具体设计稿，可再按稿校准。
+
+### 12.1 改动清单
+
+| 项 | 实现 | 文件 |
+| --- | --- | --- |
+| Token 体系 | iOS 系统语义色（蓝 `#0A84FF`、青 `#64D2FF`、绿 `#30D158`、橙 `#FF9F0A`、红 `#FF453A`…）；`LIGHT_ANGLE=-45°`；材质分层 `materialDeep` / `panelColor` | `ui/Glass.kt`（重写） |
+| 字阶 | iOS 比例 Typography（32/28/22/17/15/13sp）；主色改 systemBlue + 白字 | `ui/Theme.kt` |
+| 画布层 | 保留黄昏公路背景；去掉斜纹/网格，只留低透明度对角叠层 + 可读性遮罩 + 左上冷色辉光 | `ui/Liquid.kt` |
+| 内容层卡片 | 深色厚材质（26 圆角、顶部镜面高光、底部内阴影、白 14%→5% 顶光渐变），不再玻璃叠玻璃 | `ui/Liquid.kt` |
+| 功能层 Dock | iOS 26 浮动 TabBar：胶囊玻璃底 + 单个白色玻璃选中胶囊（弹簧滑动）+ 色散细边；点击仍由 `NavigationBarItem` 承载 | `ui/Liquid.kt` |
+| 开关 | iOS 风格：关闭白 16% 轨道 / 开启系统绿 + 白色圆钮，按压横向拉伸 | `ui/Liquid.kt` |
+| 按钮 | `.glassProminent` 蓝青渐变胶囊 + 高光描边 + 蓝色柔光；禁用为半透明白 | `ui/Liquid.kt` |
+| 胶囊/进度条 | 选中白色玻璃胶囊；10dp 细胶囊进度条（蓝青渐变 + 顶部高光） | `ui/Liquid.kt` |
+| 弹层/提示 | `FormSheet` 顶部 32dp 圆角 + 拖拽条；Snackbar 改胶囊 | `ui/Glass.kt`、`ui/Components.kt`、`ui/AppRoot.kt` |
+| 大字标题 | 首页日期 `headlineLarge` 32sp/700；提醒 / 设置 / 备忘 / 计划页标题同步 | `HomeScreen.kt` 等 4 个 Screen |
+| 删除操作 | 左滑揭示与白名单删除改 iOS 红 `#FF453A` | `ui/Components.kt`、`ReminderScreen.kt` |
+
+中途否决项：曾实现 `ui/Squircle.kt`（`Outline.Generic` 连续曲率圆角），但用于卡片 `shadow` + `clip` 后在 Robolectric 下**卡片内 Checkbox 完全点不动**（`FullFlowSmokeTest` 失败）。逐项实验确认是自定义 Outline 裁剪导致命中测试失效，已删除该文件、回退 `RoundedCornerShape(26.dp)`。
+
+### 12.2 验证结果
+
+- **自动化**：`:app:testDebugUnitTest :app:assembleRelease` BUILD SUCCESSFUL；**149 例 / 20 类，0 失败 0 错误 0 跳过**（含 `FullFlowSmokeTest` 勾选联动、`AppRootSmokeTest` 五 Tab 切换、`PermissionRefreshTest`）。
+- **APK**：`app/build/outputs/apk/release/app-release.apk` **10,589,402 bytes**；`apksigner verify` V2 有效；`aapt2 dump badging` 应用名「提醒」。
+- **权限**：仍为 `VIBRATE`、`WAKE_LOCK`、`POST_NOTIFICATIONS`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE`、`MODIFY_AUDIO_SETTINGS` + 系统注入 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`，**无 INTERNET**。
+- **离屏视觉核对**（真机离线，改用 Robolectric `@GraphicsMode(NATIVE)` + `activity.window.decorView.draw(Canvas)` 渲染整屏，尺寸 411dp×891dp @xhdpi）：
+  - `screenshots/ios_home.png`：大标题日期、三张深色玻璃卡、iOS 蓝文字链、蓝渐变「记下」、胶囊 Dock 选中「首」。
+  - `screenshots/ios_reminder.png`：大标题「消息提醒（QQ / 微信）」、iOS 蓝「去开启通知使用权」、绿色开关、蓝渐变「+ 添加」、白色玻璃选中胶囊「两短一长」。
+  - `screenshots/ios_settings.png`：大标题「数据与设置」、iOS 蓝「导出备份」、三枚绿色开关、红字「清空全部数据」、Dock 选中「设」。
+
+### 12.3 56–62 逐项结论
+
+| # | 状态 | 依据 |
+| --- | --- | --- |
+| 56 三层材质不玻璃叠玻璃 | ✅（离屏） | `Glass.kt` / `Liquid.kt` 静态核对；`ios_*.png` 卡片内为纯色厚材质 + 控件玻璃 |
+| 57 Dock 悬浮玻璃胶囊 + 白色指示器，切换正常 | ✅ | `AppRootSmokeTest` / `FullFlowSmokeTest` 导航通过；`ios_home.png` / `ios_settings.png` 选中位置正确 |
+| 58 开关 / 胶囊 / 进度条 / 主按钮为 iOS 26 形态 | ✅（离屏） | `ios_reminder.png`、`ios_settings.png` |
+| 59 大标题、iOS 字阶、语义色统一 | ✅ | `Theme.kt` + 三张截图 |
+| 60 交互不因视觉改造失效 | ✅ | 149 例全绿；曾因 `SquircleShape` 失效已定位并回退 |
+| 61 权限 / 签名 / 应用名 | ✅ | `apksigner` / `aapt2` |
+| 62 真机视觉复核 | ⚠ 未执行 | `adb devices`、`adb mdns services` 均为空，设备离线；需真机安装后核对（尤其 Dock 高光、开关绿色、按钮渐变在真实屏幕的表现） |
+
+复现真机复核（设备在线后）：
+
+```bash
+ADB=/d/xiazai/AndroidDev/sdk/platform-tools/adb.exe
+$ADB devices                      # 以实际设备 ID 为准
+$ADB -s <ID> install -r app/build/outputs/apk/release/app-release.apk
+$ADB -s <ID> shell am start -n com.personal.workbench/.MainActivity
+$ADB -s <ID> exec-out screencap -p > screenshots/ios_home_device.png
+```
+
+先前各轮未闭环的限制不变：真实 QQ / 微信消息端到端验证、飞行模式 #2、荣耀电池优化白名单、勿扰屏蔽闹钟、普通响铃非静音态。

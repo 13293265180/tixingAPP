@@ -69,7 +69,7 @@ fun PlanScreen(
 
     Column(modifier.fillMaxSize().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("今日计划", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text("今日计划", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
             Text("剩 ${state.undone.size} 件", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(4.dp))

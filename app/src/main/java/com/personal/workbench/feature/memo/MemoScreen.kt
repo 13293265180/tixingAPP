@@ -52,7 +52,7 @@ fun MemoScreen(
     }
 
     Column(modifier.fillMaxSize().padding(16.dp)) {
-        Text("快速备忘", style = MaterialTheme.typography.titleLarge)
+        Text("快速备忘", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(12.dp))
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp)) {

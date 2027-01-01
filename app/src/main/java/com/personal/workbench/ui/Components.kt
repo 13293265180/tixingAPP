@@ -99,7 +99,7 @@ fun SwipeDeleteContainer(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFFFF5D8F).copy(alpha = 0.46f * progress))
+                    .background(Color(0xFFFF453A).copy(alpha = 0.5f * progress))
                     .border(1.dp, Color(0x66FFFFFF), RoundedCornerShape(18.dp))
                     .padding(horizontal = 20.dp),
                 contentAlignment = alignment
@@ -121,7 +121,7 @@ fun SwipeDeleteContainer(
                             .background(Color(0xCCFFFFFF)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("×", color = Color(0xFF8B1F45), style = MaterialTheme.typography.titleMedium)
+                        Text("×", color = Color(0xFF8A1C1C), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -140,13 +140,13 @@ fun FormSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = Glass.dialogColor,
-        contentColor = Color(0xFFF6F7FF),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        contentColor = Color(0xFFF5F7FA),
+        shape = Glass.sheetShape,
         dragHandle = {
             Box(
                 Modifier
                     .padding(vertical = 12.dp)
-                    .size(width = 42.dp, height = 5.dp)
+                    .size(width = 40.dp, height = 5.dp)
                     .clip(CircleShape)
                     .background(Color(0x66FFFFFF))
             )

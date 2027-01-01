@@ -58,9 +58,10 @@ fun HomeScreen(
     }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("${state.date} ${state.weekday}", style = MaterialTheme.typography.titleLarge)
-        Text("今天", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(16.dp))
+        // iOS 大标题：日期作主标题，副标题一行弱化
+        Text("${state.date} ${state.weekday}", style = MaterialTheme.typography.headlineLarge)
+        Text("今天", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(18.dp))
 
         SectionCard(title = "今日计划") {
             Text("已完成 ${state.doneCount}/${state.totalCount}", style = MaterialTheme.typography.bodySmall)

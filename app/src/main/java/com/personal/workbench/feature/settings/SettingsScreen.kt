@@ -79,7 +79,7 @@ fun SettingsScreen(
     }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("数据与设置", style = MaterialTheme.typography.titleLarge)
+        Text("数据与设置", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(12.dp))
 
         SectionCard(title = "数据") {
