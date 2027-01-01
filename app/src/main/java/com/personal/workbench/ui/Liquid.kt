@@ -356,47 +356,41 @@ fun LiquidToggle(
             val w = size.width
             val h = size.height
             val r = h / 2f
-            // 关闭态轨道：深色玻璃
+            // 关闭态轨道：均匀的白 18%（iOS 深色模式关闭态）
             drawRoundRect(
-                brush = Brush.horizontalGradient(listOf(Color(0x3DFFFFFF), Color(0x24FFFFFF))),
+                color = Color(0x2EFFFFFF),
                 size = Size(w, h),
                 cornerRadius = CornerRadius(r, r)
             )
-            // 开启态：iOS 系统绿
+            // 开启态：整条均匀的 iOS 系统绿，不再叠白色高光块
             if (t > 0.001f) {
                 drawRoundRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color(0xFF34C759).copy(alpha = t), Color(0xFF30D158).copy(alpha = t))
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xFF34C759).copy(alpha = t), Color(0xFF2FB450).copy(alpha = t))
                     ),
                     size = Size(w, h),
                     cornerRadius = CornerRadius(r, r)
                 )
-                drawRoundRect(
-                    color = Color(0x40FFFFFF).copy(alpha = t),
-                    topLeft = Offset(0f, 0f),
-                    size = Size(w, h * 0.46f),
-                    cornerRadius = CornerRadius(r, r)
-                )
             }
             drawRoundRect(
-                color = Color(0x38000000),
+                color = Color(0x26000000),
                 size = Size(w, h),
                 cornerRadius = CornerRadius(r, r),
                 style = Stroke(width = 1.dp.toPx())
             )
-            // 白色圆钮：带投影与高光，按压时横向拉伸
-            val knobR = r - 2.5.dp.toPx()
-            val stretch = p * 3.dp.toPx()
+            // 白色圆钮：略微收边留出绿环，带投影，按压时横向拉伸
+            val knobR = r - 3.dp.toPx()
+            val stretch = p * 2.5.dp.toPx()
             val cx = r + (w - 2 * r) * t
             val cy = h / 2f
             drawRoundRect(
-                color = Color(0x4D000000),
-                topLeft = Offset(cx - knobR - stretch, cy - knobR + 1.5.dp.toPx()),
+                color = Color(0x40000000),
+                topLeft = Offset(cx - knobR - stretch, cy - knobR + 1.dp.toPx()),
                 size = Size((knobR + stretch) * 2f, knobR * 2f),
                 cornerRadius = CornerRadius(knobR, knobR)
             )
             drawRoundRect(
-                brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFE6ECF2))),
+                brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFEDF1F6))),
                 topLeft = Offset(cx - knobR - stretch, cy - knobR),
                 size = Size((knobR + stretch) * 2f, knobR * 2f),
                 cornerRadius = CornerRadius(knobR, knobR)

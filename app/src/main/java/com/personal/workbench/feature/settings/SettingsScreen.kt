@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -170,7 +171,11 @@ fun SettingsScreen(
 
 @Composable
 private fun PreferenceSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // 行间距拉开，避免多枚开关视觉上贴在一起；保证 44dp 可点区
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(vertical = 8.dp).heightIn(min = 44.dp)
+    ) {
         Text(label, modifier = Modifier.weight(1f))
         LiquidToggle(checked = checked, onCheckedChange = onChange)
     }
